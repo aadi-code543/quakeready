@@ -73,6 +73,25 @@ The first scan downloads the detection model (about 60 MB) and its text encoder 
 
 Run the physics tests with `python -m pytest` (same on every system).
 
+## Put it on the web (free)
+
+The live site runs on [Render](https://render.com)'s free plan. That plan has only 512 MB of memory, and PyTorch alone needs more, so the website runs the same YOLOE model exported to **ONNX** and uses [ONNX Runtime](https://onnxruntime.ai) instead (no PyTorch, no text encoder). It finds exactly the same boxes as the laptop version; this was checked on all the sample photos. On the server it uses about 360 MB.
+
+* `requirements-web.txt`: the small set of packages the website needs.
+* `render.yaml`: tells Render how to build and start the site.
+* `tools/download_model.py`: downloads the ONNX model (84 MB) from this repo's [model-v1 release](https://github.com/aadi-code543/quakeready/releases/tag/model-v1). It's too big to keep in Git.
+* `tools/export_onnx.py`: rebuilds that ONNX file. **Rerun it whenever you change the prompts in `app/hazards.py`**, upload the new file to a new release, and update the link and fingerprint in `download_model.py`. If you forget, the site stops with a message telling you to.
+
+To deploy it yourself:
+
+1. Sign up at [render.com](https://render.com) with your GitHub account (free, no credit card).
+2. Click **New**, then **Blueprint**, and pick this repository. Render reads `render.yaml`. Click **Apply**.
+3. Wait about 5 minutes for the first build. Your site appears at an address like `https://quakeready.onrender.com`.
+
+Every push to `main` updates the site automatically. A free site goes to sleep after 15 minutes with no visitors, and the next visit takes about a minute to wake it up, so open it a minute before you demo it. Scans are also slower than on a laptop (a few seconds), because the free plan gets a small slice of a CPU.
+
+Want to try the website version on your laptop? Run `python tools/download_model.py` once. After that the server uses the ONNX model automatically. Delete `models/quakeready-yoloe.onnx` (or set the environment variable `QUAKEREADY_BACKEND=ultralytics`) to go back to PyTorch.
+
 ## How it works
 
 ```

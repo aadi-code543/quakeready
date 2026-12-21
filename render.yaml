@@ -1,0 +1,17 @@
+# Render "Blueprint": tells render.com how to run QuakeReady as a website.
+# In Render: New > Blueprint > pick this GitHub repo > Apply.
+services:
+  - type: web
+    name: quakeready
+    runtime: python
+    plan: free            # 512 MB memory; sleeps after 15 idle minutes
+    branch: main
+    buildCommand: pip install -r requirements-web.txt && python tools/download_model.py
+    # Render picks the port and passes it in $PORT. One worker keeps memory low.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /healthz
+    autoDeploy: true      # every push to main updates the site
+    # Python version comes from the .python-version file.
+    envVars:
+      - key: QUAKEREADY_THREADS
+        value: "1"

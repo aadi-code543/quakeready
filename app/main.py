@@ -11,6 +11,7 @@ Routes:
     POST /api/recalculate   redo the physics (and the rocking simulation)
                             after the user edits items
     GET  /api/shaking       look up shaking for an address on its own
+    GET  /healthz           "I'm alive" check that the hosting service pings
 """
 
 from pathlib import Path
@@ -20,7 +21,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import shaking
+from . import detector, shaking
 from .analyze import analyze_photo, evaluate
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -28,6 +29,19 @@ MAX_UPLOAD_BYTES = 15 * 1024 * 1024  # 15 MB is plenty for a phone photo
 
 app = FastAPI(title="QuakeReady")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.on_event("startup")
+def load_model_early():
+    """On the website, load the ONNX model while the server starts (about a
+    second) so the first visitor's scan isn't slower than the rest."""
+    if detector.use_onnx():
+        detector._load_onnx()
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True}
 
 
 @app.get("/")
