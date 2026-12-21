@@ -66,6 +66,8 @@ You chose to have Claude write the first version and to study and modify it. The
 
 **Inpainting.** For the animation, OpenCV's `cv2.inpaint` fills each object's box with a guess of what's behind it, using the surrounding pixels.
 
+**Running it on the web (ONNX).** Added in December. The free web host has 512 MB of memory, but PyTorch plus the text encoder needs a few gigabytes. The trick: the text encoder is only needed once, to turn our prompt words into numbers. `tools/export_onnx.py` does that once, then saves the whole network, with those numbers frozen inside, as an ONNX file. The website loads that file with ONNX Runtime, a small library that only runs networks and can't train them. Because Ultralytics no longer does the resizing and box sorting for us, `detector.py` now does those two steps by hand (`_letterbox` and the non-maximum suppression in `_detect_onnx`). Compare them to the Ultralytics path in the same file. Good question to prepare: "What would break if you added a new furniture word without re-exporting?" (The site refuses to start until you re-export, because the file only knows the old words.)
+
 ## 4. Questions a judge might ask
 
 Practice answering these out loud without notes:

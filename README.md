@@ -69,9 +69,28 @@ Open http://127.0.0.1:8000, pick a sample photo (or your own), and press **Scan 
 
 When the virtual environment is active, your prompt starts with `(.venv)`. If you see "No module named uvicorn" or "No module named app", check that the environment is active and that you're inside the `quakeready` folder.
 
-The first scan downloads the detection model (about 60 MB) and its text encoder (about 570 MB, one time only), so give it a few minutes. After that, a scan takes about a second on a laptop. The downloaded model files are saved in whatever folder you start the server from.
+The detection model ships with the repo as `models/quakeready-yoloe.onnx`, so scans work right away and take about a second on a laptop. (If you switch to the PyTorch version, its first scan downloads the model, about 60 MB, and its text encoder, about 570 MB, so give it a few minutes.)
 
 Run the physics tests with `python -m pytest` (same on every system).
+
+## Put it on the web (free)
+
+The live site runs on [Render](https://render.com)'s free plan. That plan has only 512 MB of memory, and PyTorch alone needs more, so the website runs the same YOLOE model exported to **ONNX** and uses [ONNX Runtime](https://onnxruntime.ai) instead (no PyTorch, no text encoder). It finds exactly the same boxes as the laptop version; this was checked on all the sample photos. On the server it uses about 360 MB.
+
+* `requirements-web.txt`: the small set of packages the website needs.
+* `render.yaml`: tells Render how to build and start the site.
+* `models/quakeready-yoloe.onnx`: the exported model (84 MB), kept in the repo so Render can use it directly.
+* `tools/export_onnx.py`: rebuilds that ONNX file. **Rerun it whenever you change the prompts in `app/hazards.py`**, then commit the new file. If you forget, the server stops with a message telling you to, and a test fails.
+
+To deploy it yourself:
+
+1. Sign up at [render.com](https://render.com) with your GitHub account (free, no credit card).
+2. Click **New**, then **Blueprint**, and pick this repository. Render reads `render.yaml`. Click **Apply**.
+3. Wait about 5 minutes for the first build. Your site appears at an address like `https://quakeready.onrender.com`.
+
+Every push to `main` updates the site automatically. A free site goes to sleep after 15 minutes with no visitors, and the next visit takes about a minute to wake it up, so open it a minute before you demo it. Scans are also slower than on a laptop (a few seconds), because the free plan gets a small slice of a CPU.
+
+Because the ONNX file is in the repo, your laptop uses it too: the server starts faster and no longer needs to download the big text encoder. To use PyTorch instead (for example, to compare), set the environment variable `QUAKEREADY_BACKEND=ultralytics` or delete the `.onnx` file. You still need the full `requirements.txt` to run `tools/export_onnx.py`.
 
 ## How it works
 
