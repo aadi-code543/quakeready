@@ -6,7 +6,7 @@ services:
     runtime: python
     plan: free            # 512 MB memory; sleeps after 15 idle minutes
     branch: main
-    buildCommand: pip install -r requirements-web.txt && python tools/download_model.py
+    buildCommand: pip install -r requirements-web.txt
     # Render picks the port and passes it in $PORT. One worker keeps memory low.
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /healthz

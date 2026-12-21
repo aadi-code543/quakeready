@@ -20,13 +20,16 @@ detector plus a few hundred MB for the text encoder, once).
 Two ways to run the model ("backends"):
   * ONNX (used on the website): if models/quakeready-yoloe.onnx exists, we run
     it with ONNX Runtime. That file is the same YOLOE model with our object
-    names already "baked in", exported by tools/export_onnx.py. It needs no
-    PyTorch and no text encoder, so the server fits in 512 MB of memory.
-  * Ultralytics (the original way, used on your laptop): if the ONNX file is
-    missing, we load the PyTorch model and compute the text embeddings.
+    names already "baked in", exported by tools/export_onnx.py and kept in
+    the repo. It needs no PyTorch and no text encoder, so the server fits
+    in 512 MB of memory.
+  * Ultralytics (the original way, and the fallback): if the ONNX file is
+    missing, onnxruntime isn't installed, or QUAKEREADY_BACKEND=ultralytics,
+    we load the PyTorch model and compute the text embeddings.
 Both give the same boxes (checked on the sample photos, Dec 2026).
 """
 
+import importlib.util
 import json
 import os
 from functools import lru_cache
@@ -90,7 +93,7 @@ def use_onnx() -> bool:
     """True if we should run the exported ONNX model instead of PyTorch."""
     if os.environ.get("QUAKEREADY_BACKEND") == "ultralytics":
         return False
-    return ONNX_FILE.exists()
+    return ONNX_FILE.exists() and importlib.util.find_spec("onnxruntime") is not None
 
 
 @lru_cache(maxsize=1)
