@@ -8,3 +8,6 @@ python-multipart==0.0.37
 numpy==2.5.5
 opencv-python-headless==5.1.0.95
 onnxruntime==1.32.0
+# Talks to the Postgres database that stores accounts and saved rooms on the
+# website (set DATABASE_URL in Render). Locally, accounts use a SQLite file.
+psycopg[binary]==3.3.10

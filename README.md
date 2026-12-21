@@ -88,9 +88,20 @@ To deploy it yourself:
 2. Click **New**, then **Blueprint**, and pick this repository. Render reads `render.yaml`. Click **Apply**.
 3. Wait about 5 minutes for the first build. Your site appears at an address like `https://quakeready.onrender.com`.
 
+4. **Accounts need a database.** Render's free plan erases the server's disk every time it restarts or falls asleep, so accounts and saved rooms are stored in Postgres instead. Make a free database at [neon.com](https://neon.com) (no credit card), copy its connection string (it starts with `postgresql://`), and in Render open the service, then **Environment**, and add `DATABASE_URL` with that value. Without it the site still works, but accounts disappear whenever the site sleeps.
+
 Every push to `main` updates the site automatically. A free site goes to sleep after 15 minutes with no visitors, and the next visit takes about a minute to wake it up, so open it a minute before you demo it. Scans are also slower than on a laptop (a few seconds), because the free plan gets a small slice of a CPU.
 
 Because the ONNX file is in the repo, your laptop uses it too: the server starts faster and no longer needs to download the big text encoder. To use PyTorch instead (for example, to compare), set the environment variable `QUAKEREADY_BACKEND=ultralytics` or delete the `.onnx` file. You still need the full `requirements.txt` to run `tools/export_onnx.py`.
+
+## Accounts and saved rooms
+
+Anyone can scan without an account. Signing up (name, email, password) lets you save a room, reopen it later, mark things as strapped as you fix them, and watch the score go up on the **My rooms** page. The **Account** page changes your name or password, signs you out, or deletes the account and every saved room.
+
+* `app/accounts.py`: users, sign-in sessions and saved rooms. Passwords are stored only as salted scrypt hashes. The sign-in cookie holds a random token, and the database keeps only a SHA-256 hash of it. Eight wrong passwords in 10 minutes locks that email and IP address out for a while.
+* Storage: a SQLite file (`data/quakeready.db`) on your laptop, or Postgres when `DATABASE_URL` is set.
+* `static/account.js`: the page switching (home, scan, my rooms, how it works, sign in, account) plus the sign-in forms and the saved-rooms list. Each page has its own address, so the back button works.
+* `tests/test_accounts.py`: sign up, sign in, lockout, saving rooms, and making sure nobody can open someone else's room.
 
 ## How it works
 

@@ -8,129 +8,348 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <span class="logo" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="28" height="28"><path d="M2 18h6l3-9 5 16 4-12 2 5h8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-      <div>
-        <h1>QuakeReady</h1>
-        <p class="tagline">Find the furniture that could fall on you in the next big Northwest earthquake, and fix it for a few dollars.</p>
+  <!-- Top bar: logo, page links, and the sign-in / account button.
+       Links with data-link switch pages without reloading (see account.js),
+       so a scan in progress isn't lost when you go sign in. -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="/" class="brand" data-link>
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26"><path d="M2 18h6l3-9 5 16 4-12 2 5h8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-name">QuakeReady</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="/scan" data-link data-nav="scan">Scan a room</a>
+        <a href="/rooms" data-link data-nav="rooms">My rooms</a>
+        <a href="/how-it-works" data-link data-nav="how-it-works">How it works</a>
+      </nav>
+      <div class="nav-account">
+        <a href="/signin" class="btn ghost" data-link id="nav-signin">Sign in</a>
+        <a href="/signup" class="btn primary small" data-link id="nav-signup">Create account</a>
+        <a href="/account" class="avatar-link" data-link data-nav="account" id="nav-user" hidden>
+          <span class="avatar" id="nav-avatar"></span><span id="nav-name"></span>
+        </a>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Step 1: inputs -->
-    <section class="card" id="setup">
-      <form id="scan-form">
-        <label class="photo-drop" id="photo-drop">
-          <input type="file" id="photo" accept="image/*" capture="environment">
-          <!-- Preview of the chosen photo (hidden until there is one). -->
-          <img id="photo-preview" alt="The photo you chose" hidden>
-          <span id="photo-label"><strong>Take or choose a photo</strong> of a room. Stand in a corner so the whole wall is in view.</span>
-        </label>
-        <div class="samples">Or try a sample:
-          <button type="button" class="link" data-sample="bedroom.jpg">bedroom</button>
-          <button type="button" class="link" data-sample="desk_shelf.jpg">desk</button>
-          <button type="button" class="link" data-sample="living_room.jpg">living room</button>
+    <!-- ============================================================ HOME -->
+    <section class="view" data-view="home">
+      <div class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">Earthquake prep for Northwest homes</p>
+          <h1>Find the furniture that could fall on you, and fix it for a few dollars.</h1>
+          <p class="lead">Take one photo of a room. QuakeReady spots tall furniture, works out the shaking at your address, simulates real earthquakes, and tells you what to strap first.</p>
+          <div class="hero-actions">
+            <a href="/scan" class="btn primary big" data-link>Scan a room</a>
+            <a href="/signup" class="btn big" data-link data-signed-out>Create a free account</a>
+            <a href="/rooms" class="btn big" data-link data-signed-in hidden>My rooms</a>
+          </div>
+          <p class="muted small-print">No account needed to scan. Sign in to save rooms and track your fixes.</p>
         </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 320 220">
+            <rect x="0" y="0" width="320" height="220" rx="16" fill="var(--card)"/>
+            <line x1="20" y1="190" x2="300" y2="190" stroke="var(--line)" stroke-width="3"/>
+            <rect x="40" y="40" width="70" height="150" rx="4" fill="none" stroke="var(--high)" stroke-width="4"/>
+            <line x1="50" y1="80" x2="100" y2="80" stroke="var(--high)" stroke-width="2"/>
+            <line x1="50" y1="120" x2="100" y2="120" stroke="var(--high)" stroke-width="2"/>
+            <line x1="50" y1="160" x2="100" y2="160" stroke="var(--high)" stroke-width="2"/>
+            <ellipse cx="75" cy="190" rx="95" ry="14" fill="var(--high)" opacity="0.15"/>
+            <rect x="150" y="110" width="80" height="80" rx="4" fill="none" stroke="var(--medium)" stroke-width="4"/>
+            <rect x="250" y="150" width="40" height="40" rx="4" fill="none" stroke="var(--low)" stroke-width="4"/>
+            <path d="M20 26h40l8-14 12 28 10-20 6 8h30" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
 
-        <div class="grid">
-          <label>Address or city
-            <input type="text" id="address" placeholder="e.g. 8250 160th Ave NE, Redmond, WA" value="Redmond, WA">
-          </label>
-          <label>Which floor is this room on?
-            <span class="inline">
-              <select id="floor"></select> of <select id="total-floors"></select>
-            </span>
-          </label>
-          <label>Earthquake to prepare for
-            <select id="scenario">
-              <option value="design">Design earthquake (strong)</option>
-              <option value="maximum">Maximum considered (extreme)</option>
-            </select>
-          </label>
-          <label>Type of earthquake
-            <select id="quake-type">
-              <option value="cascadia">Cascadia megaquake (long, rolling)</option>
-              <option value="seattle">Seattle Fault (short, violent)</option>
-            </select>
-          </label>
+      <div class="steps">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h3>Snap</h3>
+          <p>Photograph a bedroom, living room or office. The AI finds bookshelves, dressers, TVs, water heaters and more.</p>
         </div>
-        <button type="submit" class="primary" id="scan-btn">Scan room</button>
-        <p class="status" id="status" role="status"></p>
-      </form>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h3>Simulate</h3>
+          <p>We look up USGS shaking for your address, then rock each piece through 24 simulated Cascadia or Seattle Fault quakes.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h3>Secure</h3>
+          <p>Get a fix list ranked by danger, a "buy these first" plan for your budget, and a printable checklist.</p>
+        </div>
+      </div>
+
+      <div class="card why">
+        <div>
+          <h2>Why furniture?</h2>
+          <p>In recent Japanese earthquakes, about 30 to 50 percent of injuries came from falling furniture. A $15 wall strap prevents most of them, but almost nobody knows which pieces in their home are the dangerous ones.</p>
+        </div>
+        <a href="/how-it-works" class="btn" data-link>See the science</a>
+      </div>
     </section>
 
-    <!-- Step 2: results (hidden until a scan finishes) -->
-    <section id="results" hidden>
-      <div class="result-grid">
-        <div class="card viewer">
-          <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
-          <!-- Seismograph: the simulated quake's ground acceleration over time.
-               During the shake animation a playhead moves across it. -->
-          <div class="seismo-wrap"><canvas id="seismo" width="1000" height="120"></canvas></div>
-          <p class="sim-caption" id="sim-caption"></p>
-          <div class="toolbar">
-            <button class="primary" id="shake-btn">Shake the room</button>
-            <button id="reset-btn">Reset</button>
-            <label class="toggle"><input type="checkbox" id="zones-toggle" checked> Fall zones</label>
-            <button id="print-btn">Print fix plan</button>
-          </div>
-          <p class="legend">
-            <span><span class="dot high"></span>Will tip</span>
-            <span><span class="dot medium"></span>Could tip</span>
-            <span><span class="dot low"></span>Low risk</span>
-            <span><span class="dot secured"></span>Secured</span>
-            <span><span class="dot target"></span>People / exits</span>
-          </p>
+    <!-- ============================================================ SCAN -->
+    <section class="view" data-view="scan" hidden>
+      <div class="page-head">
+        <div>
+          <h1 id="scan-title">Scan a room</h1>
+          <p class="muted" id="scan-subtitle">Upload a photo, tell us about your home, and see what could fall.</p>
         </div>
-
-        <div class="side">
-          <div class="card score-card">
-            <div class="score" id="score"><span id="score-num">--</span><small>/100</small></div>
-            <div>
-              <h2>Room safety score</h2>
-              <p id="shaking-summary"></p>
-            </div>
-          </div>
-
-          <div class="card">
-            <h2>Fix list <span class="muted" id="fix-total"></span></h2>
-            <div class="budget">
-              <label>My budget $
-                <input type="number" id="budget" value="25" min="0" max="2000" step="5">
-              </label>
-              <p id="plan-summary"></p>
-            </div>
-            <ol id="fix-list" class="fix-list"></ol>
-          </div>
-        </div>
+        <button type="button" id="new-scan-btn" hidden>New scan</button>
       </div>
 
-      <div class="card">
-        <h2>Everything we found</h2>
-        <p class="muted">Sizes are estimated from the photo. If you know the real height or depth, type it in and the physics updates instantly.</p>
-        <div id="items" class="items"></div>
+      <section class="card" id="setup">
+        <form id="scan-form">
+          <h2 class="section-title"><span class="step-num small">1</span> Your photo</h2>
+          <label class="photo-drop" id="photo-drop">
+            <input type="file" id="photo" accept="image/*" capture="environment">
+            <!-- Preview of the chosen photo (hidden until there is one). -->
+            <img id="photo-preview" alt="The photo you chose" hidden>
+            <span id="photo-label"><strong>Take or choose a photo</strong> of a room. Stand in a corner so the whole wall is in view.</span>
+          </label>
+          <div class="samples">Or try a sample:
+            <button type="button" class="link" data-sample="bedroom.jpg">bedroom</button>
+            <button type="button" class="link" data-sample="desk_shelf.jpg">desk</button>
+            <button type="button" class="link" data-sample="living_room.jpg">living room</button>
+          </div>
+
+          <h2 class="section-title"><span class="step-num small">2</span> Your home</h2>
+          <div class="grid">
+            <label>Address or city
+              <input type="text" id="address" placeholder="e.g. 8250 160th Ave NE, Redmond, WA" value="Redmond, WA">
+            </label>
+            <label>Which floor is this room on?
+              <span class="inline">
+                <select id="floor"></select> of <select id="total-floors"></select>
+              </span>
+            </label>
+            <label>Earthquake to prepare for
+              <select id="scenario">
+                <option value="design">Design earthquake (strong)</option>
+                <option value="maximum">Maximum considered (extreme)</option>
+              </select>
+            </label>
+            <label>Type of earthquake
+              <select id="quake-type">
+                <option value="cascadia">Cascadia megaquake (long, rolling)</option>
+                <option value="seattle">Seattle Fault (short, violent)</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="primary" id="scan-btn">Scan room</button>
+          <p class="status" id="status" role="status"></p>
+        </form>
+      </section>
+
+      <!-- Results (hidden until a scan finishes or a saved room opens) -->
+      <section id="results" hidden>
+        <!-- Save bar: name the room and keep it in your account. -->
+        <div class="card save-bar" id="save-bar">
+          <label class="save-name">Room name
+            <input type="text" id="room-name" maxlength="80" placeholder="e.g. My bedroom">
+          </label>
+          <button class="primary" id="save-btn" type="button">Save to my rooms</button>
+          <p class="save-status muted" id="save-status" role="status"></p>
+        </div>
+
+        <div class="result-grid">
+          <div class="card viewer">
+            <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+            <!-- Seismograph: the simulated quake's ground acceleration over time.
+                 During the shake animation a playhead moves across it. -->
+            <div class="seismo-wrap"><canvas id="seismo" width="1000" height="120"></canvas></div>
+            <p class="sim-caption" id="sim-caption"></p>
+            <div class="toolbar">
+              <button class="primary" id="shake-btn">Shake the room</button>
+              <button id="reset-btn">Reset</button>
+              <label class="toggle"><input type="checkbox" id="zones-toggle" checked> Fall zones</label>
+              <button id="print-btn">Print fix plan</button>
+            </div>
+            <p class="legend">
+              <span><span class="dot high"></span>Will tip</span>
+              <span><span class="dot medium"></span>Could tip</span>
+              <span><span class="dot low"></span>Low risk</span>
+              <span><span class="dot secured"></span>Secured</span>
+              <span><span class="dot target"></span>People / exits</span>
+            </p>
+          </div>
+
+          <div class="side">
+            <div class="card score-card">
+              <div class="score" id="score"><span id="score-num">--</span><small>/100</small></div>
+              <div>
+                <h2>Room safety score</h2>
+                <p id="shaking-summary"></p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Fix list <span class="muted" id="fix-total"></span></h2>
+              <div class="budget">
+                <label>My budget $
+                  <input type="number" id="budget" value="25" min="0" max="2000" step="5">
+                </label>
+                <p id="plan-summary"></p>
+              </div>
+              <ol id="fix-list" class="fix-list"></ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Everything we found</h2>
+          <p class="muted">Sizes are estimated from the photo. If you know the real height or depth, type it in and the physics updates instantly. Tap "I strapped it" as you fix things and save to track your progress.</p>
+          <div id="items" class="items"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============================================================ MY ROOMS -->
+    <section class="view" data-view="rooms" hidden>
+      <div class="page-head">
+        <div>
+          <h1>My rooms</h1>
+          <p class="muted" id="rooms-summary">Rooms you've scanned and saved.</p>
+        </div>
+        <a href="/scan" class="btn primary" data-link data-new-scan>New scan</a>
+      </div>
+      <div class="card signed-out-box" id="rooms-signed-out" hidden>
+        <h2>Sign in to see your rooms</h2>
+        <p class="muted">Saving rooms lets you come back, mark things as strapped, and watch your safety score go up.</p>
+        <div class="hero-actions">
+          <a href="/signin" class="btn primary" data-link>Sign in</a>
+          <a href="/signup" class="btn" data-link>Create account</a>
+        </div>
+      </div>
+      <div class="stats" id="rooms-stats" hidden>
+        <div class="stat"><span id="stat-rooms">0</span><small>rooms saved</small></div>
+        <div class="stat"><span id="stat-avg">--</span><small>average score</small></div>
+        <div class="stat"><span id="stat-fixes">0</span><small>pieces secured</small></div>
+      </div>
+      <div class="room-grid" id="room-grid"></div>
+      <div class="card empty-box" id="rooms-empty" hidden>
+        <h2>No saved rooms yet</h2>
+        <p class="muted">Scan a room, then press "Save to my rooms".</p>
+        <a href="/scan" class="btn primary" data-link data-new-scan>Scan your first room</a>
+      </div>
+    </section>
+
+    <!-- ============================================================ HOW IT WORKS -->
+    <section class="view" data-view="how-it-works" hidden>
+      <div class="page-head">
+        <div>
+          <h1>How QuakeReady works</h1>
+          <p class="muted">Seven steps from a photo to a fix plan.</p>
+        </div>
+      </div>
+      <ol class="how-list">
+        <li class="card"><h3>Detect</h3><p>An open-vocabulary YOLO model finds furniture by name, including bookshelves, dressers and water heaters that normal detectors can't.</p></li>
+        <li class="card"><h3>Measure</h3><p>A door (almost always 80 in tall) or the typical sizes of everything in view sets the photo's scale.</p></li>
+        <li class="card"><h3>Physics</h3><p>A box of depth D and height H starts to tip when the floor accelerates sideways faster than <em>g &times; D / H</em>.</p></li>
+        <li class="card"><h3>Your shaking</h3><p>USGS seismic design maps give the peak ground acceleration at your address. Upper floors shake harder (building code factor 1 + 2z/h).</p></li>
+        <li class="card"><h3>Fall zones</h3><p>A tipping object lands about one height from its base. If that covers a bed, couch or door, it moves up the list.</p></li>
+        <li class="card"><h3>Rocking simulation</h3><p>Starting to tip isn't the same as falling. Each object is rocked through 24 computer-generated earthquakes using Housner's rocking-block equations, and we count how often it actually falls over. The shake animation plays one of those quakes.</p></li>
+        <li class="card"><h3>Budget plan</h3><p>A knapsack algorithm picks the set of fixes that raises your score the most for the money you have.</p></li>
+      </ol>
+      <div class="card why">
+        <div>
+          <h2>Estimates, not guarantees</h2>
+          <p>Sizes come from a photo and shaking comes from maps, so every number is an estimate. When in doubt, strap it.</p>
+        </div>
+        <a href="/scan" class="btn primary" data-link>Try it</a>
+      </div>
+    </section>
+
+    <!-- ============================================================ SIGN IN -->
+    <section class="view" data-view="signin" hidden>
+      <div class="auth-card card">
+        <h1>Welcome back</h1>
+        <p class="muted">Sign in to see your saved rooms.</p>
+        <form id="signin-form" class="auth-form">
+          <label>Email <input type="email" name="email" autocomplete="email" required></label>
+          <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+          <button type="submit" class="primary wide">Sign in</button>
+          <p class="form-error" role="alert"></p>
+        </form>
+        <p class="auth-switch">New here? <a href="/signup" data-link>Create an account</a></p>
+      </div>
+    </section>
+
+    <!-- ============================================================ SIGN UP -->
+    <section class="view" data-view="signup" hidden>
+      <div class="auth-card card">
+        <h1>Create your account</h1>
+        <p class="muted">Free. Save rooms, track what you've strapped, and come back anytime.</p>
+        <form id="signup-form" class="auth-form">
+          <label>Name <input type="text" name="name" autocomplete="name" maxlength="60" required></label>
+          <label>Email <input type="email" name="email" autocomplete="email" required></label>
+          <label>Password <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+            <span class="hint">At least 8 characters.</span>
+          </label>
+          <button type="submit" class="primary wide">Create account</button>
+          <p class="form-error" role="alert"></p>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="/signin" data-link>Sign in</a></p>
+      </div>
+    </section>
+
+    <!-- ============================================================ ACCOUNT -->
+    <section class="view" data-view="account" hidden>
+      <div class="page-head">
+        <div class="profile">
+          <span class="avatar big" id="account-avatar"></span>
+          <div>
+            <h1 id="account-name"></h1>
+            <p class="muted"><span id="account-email"></span> · member since <span id="account-since"></span></p>
+          </div>
+        </div>
+        <button type="button" id="signout-btn">Sign out</button>
       </div>
 
-      <details class="card how">
-        <summary>How QuakeReady works</summary>
-        <ol>
-          <li><strong>Detect.</strong> An open-vocabulary YOLO model finds furniture by name, including bookshelves, dressers and water heaters that normal detectors can't.</li>
-          <li><strong>Measure.</strong> A door (almost always 80 in tall) or the typical sizes of everything in view sets the photo's scale.</li>
-          <li><strong>Physics.</strong> A box of depth D and height H starts to tip when the floor accelerates sideways faster than <em>g &times; D / H</em>.</li>
-          <li><strong>Your shaking.</strong> USGS seismic design maps give the peak ground acceleration at your address. Upper floors shake harder (building code factor 1 + 2z/h).</li>
-          <li><strong>Fall zones.</strong> A tipping object lands about one height from its base. If that covers a bed, couch or door, it moves up the list.</li>
-          <li><strong>Rocking simulation.</strong> Starting to tip isn't the same as falling. Each object is rocked through 24 computer-generated earthquakes using Housner's rocking-block equations, and we count how often it actually falls over. The shake animation plays one of those quakes.</li>
-          <li><strong>Budget plan.</strong> A knapsack algorithm picks the set of fixes that raises your score the most for the money you have.</li>
-        </ol>
-      </details>
+      <div class="account-grid">
+        <div class="card">
+          <h2>Profile</h2>
+          <form id="name-form" class="auth-form">
+            <label>Name <input type="text" name="name" maxlength="60" required></label>
+            <button type="submit" class="primary">Save name</button>
+            <p class="form-error" role="alert"></p>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Change password</h2>
+          <form id="password-form" class="auth-form">
+            <label>Current password <input type="password" name="current_password" autocomplete="current-password" required></label>
+            <label>New password <input type="password" name="new_password" autocomplete="new-password" minlength="8" required></label>
+            <button type="submit" class="primary">Change password</button>
+            <p class="form-error" role="alert"></p>
+          </form>
+        </div>
+        <div class="card danger">
+          <h2>Delete account</h2>
+          <p class="muted">Deletes your account and every saved room. This can't be undone.</p>
+          <form id="delete-form" class="auth-form">
+            <label>Type your password to confirm <input type="password" name="password" autocomplete="current-password" required></label>
+            <button type="submit" class="danger-btn">Delete my account</button>
+            <p class="form-error" role="alert"></p>
+          </form>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer>Made for the Congressional App Challenge. Estimates only: when in doubt, strap it.</footer>
+  <footer>
+    <span>QuakeReady · Made for the Congressional App Challenge.</span>
+    <span>Estimates only: when in doubt, strap it.</span>
+  </footer>
+
+  <!-- Small pop-up messages ("Saved!") -->
+  <div class="toast" id="toast" role="status" hidden></div>
+
   <script src="/static/app.js"></script>
+  <script src="/static/account.js"></script>
 </body>
 </html>
