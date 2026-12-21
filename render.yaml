@@ -15,3 +15,9 @@ services:
     envVars:
       - key: QUAKEREADY_THREADS
         value: "1"
+      # Accounts and saved rooms live in a Postgres database, because Render's
+      # free plan erases the server's own disk whenever it restarts or sleeps.
+      # Paste a free Neon (neon.com) connection string here in the Render
+      # dashboard: Environment > DATABASE_URL. sync: false = not stored in Git.
+      - key: DATABASE_URL
+        sync: false

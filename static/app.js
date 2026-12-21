@@ -10,6 +10,9 @@
 //      simulation, with a seismograph underneath
 //   6. show the budget plan ("with $25, fix these first") and print the plan
 //
+// Pages, sign-in and saved rooms live in account.js, which loads after this
+// file and can use the functions and `state` defined here.
+//
 // All coordinates from the server are in the photo's own pixels, so the canvas
 // is sized to the photo and CSS shrinks it to fit the screen.
 
@@ -106,6 +109,7 @@ async function scan(event) {
     state.selectedId = null;
     state.shaken = false;
     showResult(result);
+    roomScanned();   // account.js: a fresh scan isn't saved yet
     setStatus(`Found ${result.items.length} objects.`);
     $("results").hidden = false;
     $("results").scrollIntoView({ behavior: "smooth" });
@@ -136,6 +140,7 @@ async function recalculate() {
   }
   const update = await response.json();
   showResult({ ...state.result, ...update, ...settings() });
+  roomChanged();   // account.js: there are unsaved changes now
 }
 
 async function updateAddress() {

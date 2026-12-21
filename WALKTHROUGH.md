@@ -36,6 +36,8 @@ You chose to have Claude write the first version and to study and modify it. The
 | 10 | `app/analyze.py` | The pipeline, fall zones, the hit test, the inpainted background, and how `evaluate()` runs in three passes. | 40 min |
 | 11 | `app/main.py` | How FastAPI turns Python functions into web routes. | 15 min |
 | 12 | `static/app.js` | Fetching from the server, drawing on a canvas, the seismograph, and the shake animation playing back the simulation. | 75 min |
+| 13 | `app/accounts.py` | **New.** Password hashing (why scrypt and a salt), session tokens in cookies, and why every room query also checks `user_id`. | 40 min |
+| 14 | `static/account.js` | **New.** A tiny router (`history.pushState`), forms that talk to the API, and saving/opening rooms. | 40 min |
 
 ## 3. The key ideas, in plain words
 

@@ -5,6 +5,7 @@ ultralytics>=8.3.100
 opencv-python>=4.9
 numpy>=1.26
 pytest>=8.0
+httpx>=0.27          # lets the tests call the server without starting it
 # Runs the exported model in models/ (what the website uses). onnx is only
 # needed by tools/export_onnx.py.
 onnxruntime>=1.20
